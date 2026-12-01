@@ -1,5 +1,6 @@
 package com.adeptclaws.thething.assimilation;
 
+import com.adeptclaws.thething.burstout.BurstOut;
 import com.adeptclaws.thething.entity.PlayerCopyEntity;
 import com.adeptclaws.thething.entity.ThingEntity;
 import com.adeptclaws.thething.registry.ModEntities;
@@ -14,9 +15,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The single moment a hidden Thing stops pretending.
  *
- * <p>This is the hook for step 3. Right now the host's body is swapped for the placeholder Thing.
- * The burst-out system will replace the body of {@link #reveal} so the host's own shape splits open
- * and grows parts chosen from the {@link RevealReason}, the host's type and its mass.
+ * <p>The Thing that takes over keeps the host's body: {@link BurstOut} records how the host looked
+ * and grows parts out of it, chosen from the {@link RevealReason}, the host's shape and its size.
  */
 public final class ThingReveal {
 	private ThingReveal() {
@@ -32,14 +32,15 @@ public final class ThingReveal {
 		}
 		thing.snapTo(host.getX(), host.getY(), host.getZ(), host.getYRot(), host.getXRot());
 		thing.setHost(BuiltInRegistries.ENTITY_TYPE.getKey(host.getType()), host.getMaxHealth());
+		if (host instanceof PlayerCopyEntity copy) {
+			copy.dropStoredItems(level);
+		}
+		BurstOut.burst(thing, host, reason, target);
 		// Damage done to the disguise carries over to the creature underneath.
 		float healthShare = Math.max(0.35F, host.getHealth() / host.getMaxHealth());
 		thing.setHealth(thing.getMaxHealth() * healthShare);
 		if (host.isOnFire()) {
 			thing.setRemainingFireTicks(host.getRemainingFireTicks());
-		}
-		if (host instanceof PlayerCopyEntity copy) {
-			copy.dropStoredItems(level);
 		}
 
 		level.sendParticles(Assimilation.FLESH, host.getX(), host.getY(0.5), host.getZ(), 60, 0.5, 0.8, 0.5, 0.1);

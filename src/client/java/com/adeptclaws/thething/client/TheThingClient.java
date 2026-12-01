@@ -1,6 +1,7 @@
 package com.adeptclaws.thething.client;
 
 import com.adeptclaws.thething.TheThing;
+import com.adeptclaws.thething.client.burstout.ThingRenderer;
 import com.adeptclaws.thething.entity.ThingEntity;
 import com.adeptclaws.thething.registry.ModEntities;
 import mod.azure.azurelib.simple.AzSimple;
@@ -22,7 +23,8 @@ public class TheThingClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		EntityRenderers.register(ModEntities.THING, context -> new AzSimpleEntityRenderer<>(context, THING_VISUALS));
+		// A revealed Thing wears its host's body; the stand-in Thing model is only for Things with no host.
+		EntityRenderers.register(ModEntities.THING, context -> new ThingRenderer(context, new AzSimpleEntityRenderer<>(context, THING_VISUALS)));
 		EntityRenderers.register(ModEntities.PLAYER_COPY, PlayerCopyRenderer::new);
 	}
 }
