@@ -100,8 +100,7 @@ public class ThingEntity extends Monster {
 	public void onRevealed(RevealReason reason, @Nullable LivingEntity target) {
 		if (target != null && target.isAlive()) {
 			this.setTarget(target);
-			if (reason == RevealReason.AMBUSH && this.level() instanceof ServerLevel level
-					&& !Assimilation.hasWitnesses(level, target, target, this)) {
+			if (reason == RevealReason.AMBUSH) {
 				startTakeover(target);
 			}
 		}
@@ -115,8 +114,9 @@ public class ThingEntity extends Monster {
 
 	@Override
 	public boolean doHurtTarget(ServerLevel level, Entity target) {
+		// Once revealed it has nothing left to hide, so it grabs whoever it reaches, watched or not.
 		if (!isHolding() && takeoverCooldown <= 0 && target instanceof LivingEntity victim
-				&& Assimilation.canBeAssimilated(victim) && !Assimilation.hasWitnesses(level, victim, victim, this)) {
+				&& Assimilation.canBeAssimilated(victim)) {
 			startTakeover(victim);
 			return true;
 		}
