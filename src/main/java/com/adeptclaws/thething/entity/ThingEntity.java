@@ -4,6 +4,8 @@ import com.adeptclaws.thething.TheThing;
 import com.adeptclaws.thething.assimilation.Assimilation;
 import com.adeptclaws.thething.assimilation.FireFear;
 import com.adeptclaws.thething.assimilation.RevealReason;
+import com.adeptclaws.thething.burstout.BurstOut;
+import com.adeptclaws.thething.burstout.TendrilLashGoal;
 import com.adeptclaws.thething.config.ThingConfig;
 import com.adeptclaws.thething.registry.ModItems;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -85,6 +87,7 @@ public class ThingEntity extends Monster {
 		this.goalSelector.addGoal(1, new HoldVictimGoal());
 		this.goalSelector.addGoal(2, new FearFireGoal());
 		this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2, false));
+		this.goalSelector.addGoal(4, new TendrilLashGoal(this));
 		this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0));
 		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
 		this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -229,9 +232,23 @@ public class ThingEntity extends Monster {
 		}
 	}
 
+	// ---------------------------------------------------------------- burst-out body (see BurstOut)
+
+	@Override
+	protected net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
+		var host = BurstOut.dimensions(this);
+		return host != null ? host : super.getDefaultDimensions(pose);
+	}
+
+	@Override
+	public boolean onClimbable() {
+		return super.onClimbable() || BurstOut.canClimb(this);
+	}
+
 	@Override
 	public void tick() {
 		super.tick();
+		BurstOut.tick(this);
 		if (!(this.level() instanceof ServerLevel level)) {
 			return;
 		}

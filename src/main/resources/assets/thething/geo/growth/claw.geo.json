@@ -1,0 +1,214 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.thething.growth.claw",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 3,
+				"visible_bounds_offset": [
+					0,
+					1,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-2,
+								-1,
+								-2
+							],
+							"size": [
+								4,
+								2,
+								4
+							],
+							"uv": [
+								0,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "arm1",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"parent": "root",
+					"cubes": [
+						{
+							"origin": [
+								-1.5,
+								0,
+								-1.5
+							],
+							"size": [
+								3,
+								9,
+								3
+							],
+							"uv": [
+								16,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "arm2",
+					"pivot": [
+						0,
+						9,
+						0
+					],
+					"parent": "arm1",
+					"rotation": [
+						-30,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-1.25,
+								9,
+								-1.25
+							],
+							"size": [
+								2.5,
+								8,
+								2.5
+							],
+							"uv": [
+								28,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "hand",
+					"pivot": [
+						0,
+						17,
+						0
+					],
+					"parent": "arm2",
+					"cubes": [
+						{
+							"origin": [
+								-2.5,
+								17,
+								-1.5
+							],
+							"size": [
+								5,
+								2,
+								3
+							],
+							"uv": [
+								38,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "talon1",
+					"pivot": [
+						-1.75,
+						19,
+						0
+					],
+					"parent": "hand",
+					"cubes": [
+						{
+							"origin": [
+								-2.25,
+								19,
+								-0.5
+							],
+							"size": [
+								1,
+								5,
+								1
+							],
+							"uv": [
+								54,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "talon2",
+					"pivot": [
+						0,
+						19,
+						0
+					],
+					"parent": "hand",
+					"cubes": [
+						{
+							"origin": [
+								-0.5,
+								19,
+								-0.5
+							],
+							"size": [
+								1,
+								5,
+								1
+							],
+							"uv": [
+								58,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "talon3",
+					"pivot": [
+						1.75,
+						19,
+						0
+					],
+					"parent": "hand",
+					"cubes": [
+						{
+							"origin": [
+								1.25,
+								19,
+								-0.5
+							],
+							"size": [
+								1,
+								5,
+								1
+							],
+							"uv": [
+								0,
+								12
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

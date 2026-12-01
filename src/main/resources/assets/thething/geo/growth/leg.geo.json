@@ -1,0 +1,160 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.thething.growth.leg",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 3,
+				"visible_bounds_offset": [
+					0,
+					1,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-2,
+								-1,
+								-2
+							],
+							"size": [
+								4,
+								2,
+								4
+							],
+							"uv": [
+								0,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "leg_upper",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"parent": "root",
+					"cubes": [
+						{
+							"origin": [
+								-1,
+								0,
+								-1
+							],
+							"size": [
+								2,
+								13,
+								2
+							],
+							"uv": [
+								16,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "knee",
+					"pivot": [
+						0,
+						13,
+						0
+					],
+					"parent": "leg_upper",
+					"rotation": [
+						-110,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-1.25,
+								12,
+								-1.25
+							],
+							"size": [
+								2.5,
+								2,
+								2.5
+							],
+							"uv": [
+								24,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "leg_lower",
+					"pivot": [
+						0,
+						13,
+						0
+					],
+					"parent": "knee",
+					"cubes": [
+						{
+							"origin": [
+								-0.75,
+								13,
+								-0.75
+							],
+							"size": [
+								1.5,
+								14,
+								1.5
+							],
+							"uv": [
+								34,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "foot",
+					"pivot": [
+						0,
+						27,
+						0
+					],
+					"parent": "leg_lower",
+					"cubes": [
+						{
+							"origin": [
+								-0.5,
+								27,
+								-0.5
+							],
+							"size": [
+								1,
+								3,
+								1
+							],
+							"uv": [
+								40,
+								0
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}
