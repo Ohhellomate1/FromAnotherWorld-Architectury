@@ -36,6 +36,13 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Assimilation {
 	public static final ResourceKey<DamageType> ASSIMILATED = ResourceKey.create(Registries.DAMAGE_TYPE, TheThing.id("assimilated"));
+	public static final ResourceKey<DamageType> ELECTROCUTED = ResourceKey.create(Registries.DAMAGE_TYPE, TheThing.id("electrocuted"));
+	public static final ResourceKey<DamageType> FLAMETHROWER = ResourceKey.create(Registries.DAMAGE_TYPE, TheThing.id("flamethrower"));
+
+	public static DamageSource damageSource(ServerLevel level, ResourceKey<DamageType> type, @Nullable Entity attacker) {
+		return new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(type), attacker);
+	}
+
 	/** Dark red flesh spray used whenever a Thing does something visible. */
 	public static final DustParticleOptions FLESH = new DustParticleOptions(0x6B0F0F, 1.6F);
 
@@ -176,8 +183,7 @@ public final class Assimilation {
 		copy.setAttached(ModAttachments.INFECTION, Infection.imitation());
 		level.addFreshEntity(copy);
 
-		DamageSource source = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(ASSIMILATED));
-		player.hurtServer(level, source, Float.MAX_VALUE);
+		player.hurtServer(level, damageSource(level, ASSIMILATED, null), Float.MAX_VALUE);
 	}
 
 	/** Random roll for whether a hit leaves cells behind. */

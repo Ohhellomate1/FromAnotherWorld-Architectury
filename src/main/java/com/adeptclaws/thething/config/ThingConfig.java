@@ -45,6 +45,12 @@ public final class ThingConfig {
 	/** A fully infected player is only replaced when no other player is within this many blocks. */
 	public int playerAloneRadius = 24;
 
+	// Fighting back
+	/** Non-fire damage that would kill a revealed Thing knocks it down for this long instead. */
+	public int incapacitatedSeconds = 30;
+	public double flamethrowerRange = 6.0;
+	public boolean flamethrowerSetsBlocksOnFire = true;
+
 	// Tells
 	public boolean dogsSenseThings = true;
 	public int dogSenseRadius = 10;

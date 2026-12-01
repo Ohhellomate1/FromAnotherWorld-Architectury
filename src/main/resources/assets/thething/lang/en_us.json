@@ -3,5 +3,13 @@
 	"entity.thething.player_copy": "Player",
 	"item.thething.thing_spawn_egg": "Thing Spawn Egg",
 	"death.attack.thething.assimilated": "%1$s was assimilated",
-	"death.attack.thething.assimilated.player": "%1$s was assimilated"
+	"death.attack.thething.assimilated.player": "%1$s was assimilated",
+	"item.thething.blowtorch": "Brass Blowtorch",
+	"item.thething.cattle_prod": "Cattle Prod",
+	"item.thething.thing_scanner": "Thing Scanner (debug)",
+	"item.thething.thing_tool": "Thing Tool (debug)",
+	"death.attack.thething.flamethrower": "%1$s was burned alive",
+	"death.attack.thething.flamethrower.player": "%1$s was burned alive by %2$s",
+	"death.attack.thething.electrocuted": "%1$s was electrocuted",
+	"death.attack.thething.electrocuted.player": "%1$s was electrocuted by %2$s"
 }

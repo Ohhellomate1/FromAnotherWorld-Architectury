@@ -3,6 +3,7 @@ package com.adeptclaws.thething;
 import com.adeptclaws.thething.assimilation.AssimilationEvents;
 import com.adeptclaws.thething.command.ThingCommand;
 import com.adeptclaws.thething.config.ThingConfig;
+import com.adeptclaws.thething.item.ScannerOverlay;
 import com.adeptclaws.thething.registry.ModAttachments;
 import com.adeptclaws.thething.registry.ModEntities;
 import com.adeptclaws.thething.registry.ModItems;
@@ -27,6 +28,7 @@ public class TheThing implements ModInitializer {
 		ModItems.init();
 		AssimilationEvents.init();
 		ThingCommand.init();
+		ScannerOverlay.init();
 		LOGGER.info("The Thing is loaded. Trust no one.");
 	}
 }

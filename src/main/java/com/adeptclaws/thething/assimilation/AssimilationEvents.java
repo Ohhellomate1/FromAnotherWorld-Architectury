@@ -39,8 +39,24 @@ public final class AssimilationEvents {
 	private AssimilationEvents() {
 	}
 
+	/** Who this copy is following right now, if anyone. Used by the debug scanner. */
+	public static @Nullable LivingEntity stalkTarget(Mob mob) {
+		Stalk stalk = STALKS.get(mob);
+		return stalk == null ? null : stalk.victim();
+	}
+
 	public static void init() {
 		ServerTickEvents.END_LEVEL_TICK.register(AssimilationEvents::tickLevel);
+		// A copy never just dies from a wound: the Thing inside bursts out instead. Only fire kills it outright.
+		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, damage) -> {
+			if (Assimilation.isImitation(entity) && entity instanceof Mob && !source.is(DamageTypeTags.IS_FIRE)
+					&& !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+				entity.setHealth(1.0F);
+				ThingReveal.reveal(entity, RevealReason.HURT, source.getEntity() instanceof LivingEntity l ? l : null);
+				return false;
+			}
+			return true;
+		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
 			if (!(entity.level() instanceof ServerLevel) || !entity.isAlive()) {
 				return;

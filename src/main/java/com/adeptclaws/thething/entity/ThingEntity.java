@@ -4,7 +4,13 @@ import com.adeptclaws.thething.TheThing;
 import com.adeptclaws.thething.assimilation.Assimilation;
 import com.adeptclaws.thething.assimilation.RevealReason;
 import com.adeptclaws.thething.config.ThingConfig;
+import com.adeptclaws.thething.registry.ModItems;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -49,6 +55,12 @@ public class ThingEntity extends Monster {
 	/** How much body it has to work with. For now this is the host's max health. */
 	private float mass;
 
+	private static final EntityDataAccessor<Boolean> DATA_INCAPACITATED =
+			SynchedEntityData.defineId(ThingEntity.class, EntityDataSerializers.BOOLEAN);
+
+	/** Ticks left lying collapsed. Only fire or a cattle prod can finish it off meanwhile. */
+	private int incapacitatedTicks;
+
 	private @Nullable LivingEntity grabbed;
 	private int grabTicks;
 	private float damageDuringGrab;
@@ -79,6 +91,60 @@ public class ThingEntity extends Monster {
 				(target, level) -> Assimilation.canBeAssimilated(target)));
 		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, true,
 				(target, level) -> Assimilation.canBeAssimilated(target)));
+	}
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder entityData) {
+		super.defineSynchedData(entityData);
+		entityData.define(DATA_INCAPACITATED, false);
+	}
+
+	// ---------------------------------------------------------------- collapsing instead of dying
+
+	public boolean isIncapacitated() {
+		return this.entityData.get(DATA_INCAPACITATED);
+	}
+
+	public int getIncapacitatedTicks() {
+		return incapacitatedTicks;
+	}
+
+	public int getGrabTicks() {
+		return grabTicks;
+	}
+
+	public @Nullable LivingEntity getGrabbed() {
+		return grabbed;
+	}
+
+	private void collapse() {
+		releaseVictim();
+		this.entityData.set(DATA_INCAPACITATED, true);
+		this.incapacitatedTicks = ThingConfig.get().incapacitatedSeconds * 20;
+		this.setHealth(1.0F);
+		this.setTarget(null);
+		this.getNavigation().stop();
+		this.level().playSound(null, getX(), getY(), getZ(), SoundEvents.RAVAGER_STUNNED, SoundSource.HOSTILE, 1.0F, 0.6F);
+	}
+
+	private void recover() {
+		this.entityData.set(DATA_INCAPACITATED, false);
+		this.incapacitatedTicks = 0;
+		this.setHealth(getMaxHealth() * 0.5F);
+		this.level().playSound(null, getX(), getY(), getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 1.2F, 0.7F);
+	}
+
+	/** Brief stun from a cattle prod on a Thing that's still up. */
+	public void shock(int ticks) {
+		releaseVictim();
+		this.stunTicks = Math.max(stunTicks, ticks);
+	}
+
+	private int stunTicks;
+
+	@Override
+	protected boolean isImmobile() {
+		return super.isImmobile() || isIncapacitated() || stunTicks > 0;
 	}
 
 	// ---------------------------------------------------------------- host info (for burst-out)
@@ -114,6 +180,9 @@ public class ThingEntity extends Monster {
 
 	@Override
 	public boolean doHurtTarget(ServerLevel level, Entity target) {
+		if (isIncapacitated() || stunTicks > 0) {
+			return false;
+		}
 		// Once revealed it has nothing left to hide, so it grabs whoever it reaches, watched or not.
 		if (!isHolding() && takeoverCooldown <= 0 && target instanceof LivingEntity victim
 				&& Assimilation.canBeAssimilated(victim)) {
@@ -167,6 +236,21 @@ public class ThingEntity extends Monster {
 		if (takeoverCooldown > 0) {
 			takeoverCooldown--;
 		}
+		if (stunTicks > 0) {
+			stunTicks--;
+			getNavigation().stop();
+		}
+		if (isIncapacitated()) {
+			setTarget(null);
+			getNavigation().stop();
+			if (--incapacitatedTicks % 40 == 0) {
+				level.sendParticles(Assimilation.FLESH, getX(), getY(0.3), getZ(), 6, 0.4, 0.2, 0.4, 0.01);
+			}
+			if (incapacitatedTicks <= 0) {
+				recover();
+			}
+			return;
+		}
 		if (grabbed == null) {
 			return;
 		}
@@ -202,6 +286,27 @@ public class ThingEntity extends Monster {
 
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+		boolean fire = source.is(DamageTypeTags.IS_FIRE);
+		boolean absolute = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY); // /kill and the void
+		ItemStack weapon = source.getWeaponItem();
+		boolean prod = weapon != null && weapon.is(ModItems.CATTLE_PROD) && source.getDirectEntity() == source.getEntity();
+
+		if (isIncapacitated()) {
+			if (prod) {
+				// The prod finishes a collapsed Thing without burning it.
+				return super.hurtServer(level, Assimilation.damageSource(level, Assimilation.ELECTROCUTED, source.getEntity()), Float.MAX_VALUE);
+			}
+			if (!fire && !absolute) {
+				return false; // ordinary weapons just churn the flesh
+			}
+			return super.hurtServer(level, source, damage);
+		}
+		if (!fire && !absolute && damage >= getHealth()) {
+			// Only fire really kills it. Anything else knocks it down for a while.
+			super.hurtServer(level, source, Math.max(0, getHealth() - 1.0F));
+			collapse();
+			return true;
+		}
 		float before = getHealth();
 		boolean hurt = super.hurtServer(level, source, damage);
 		if (hurt && isHolding()) {
@@ -225,6 +330,7 @@ public class ThingEntity extends Monster {
 		super.addAdditionalSaveData(output);
 		output.storeNullable("host_type", Identifier.CODEC, hostType);
 		output.putFloat("mass", mass);
+		output.putInt("incapacitated_ticks", isIncapacitated() ? incapacitatedTicks : 0);
 	}
 
 	@Override
@@ -232,6 +338,8 @@ public class ThingEntity extends Monster {
 		super.readAdditionalSaveData(input);
 		hostType = input.read("host_type", Identifier.CODEC).orElse(null);
 		mass = input.getFloatOr("mass", 0F);
+		incapacitatedTicks = input.getIntOr("incapacitated_ticks", 0);
+		this.entityData.set(DATA_INCAPACITATED, incapacitatedTicks > 0);
 	}
 
 	/** While holding a victim, the Thing doesn't wander or chase anyone else. */

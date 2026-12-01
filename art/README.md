@@ -31,3 +31,18 @@ These are the only things the code cares about. Everything else (shape, size, st
 - Animations named `idle` and `walk`.
 
 As new features arrive (assimilation, burst-out growths), I'll add their required bone and animation names to this list.
+
+### Items
+
+Placeholder 16x16 textures live in `src/main/resources/assets/thething/textures/item/`. Replace them with the same file names, or point the matching file in `models/item/` at your own Blockbench item model.
+
+| Item | Texture file | Notes |
+|---|---|---|
+| Brass Blowtorch (flamethrower) | `blowtorch.png` | Antique brass blowtorch. Uses the handheld pose. |
+| Cattle Prod | `cattle_prod.png` | |
+| Thing Scanner (debug) | `thing_scanner.png` | Testing only. |
+| Thing Tool (debug) | `thing_tool.png` | Testing only. |
+
+### Player copy
+
+The copy of an assimilated player uses the vanilla player model and that player's own skin, so it needs no art.
