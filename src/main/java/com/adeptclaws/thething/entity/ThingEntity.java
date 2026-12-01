@@ -2,6 +2,7 @@ package com.adeptclaws.thething.entity;
 
 import com.adeptclaws.thething.TheThing;
 import com.adeptclaws.thething.assimilation.Assimilation;
+import com.adeptclaws.thething.assimilation.FireFear;
 import com.adeptclaws.thething.assimilation.RevealReason;
 import com.adeptclaws.thething.config.ThingConfig;
 import com.adeptclaws.thething.registry.ModItems;
@@ -82,7 +83,8 @@ public class ThingEntity extends Monster {
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
 		this.goalSelector.addGoal(1, new HoldVictimGoal());
-		this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, false));
+		this.goalSelector.addGoal(2, new FearFireGoal());
+		this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2, false));
 		this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0));
 		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
 		this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -340,6 +342,74 @@ public class ThingEntity extends Monster {
 		mass = input.getFloatOr("mass", 0F);
 		incapacitatedTicks = input.getIntOr("incapacitated_ticks", 0);
 		this.entityData.set(DATA_INCAPACITATED, incapacitatedTicks > 0);
+	}
+
+	/**
+	 * Fire is the one thing it fears. It backs away from flames, lava and anyone with the blowtorch,
+	 * and when it's burning it bolts. Cornered, with its attacker right on it, it lashes out instead.
+	 */
+	private class FearFireGoal extends Goal {
+		private @Nullable Vec3 threat;
+		private int recheck;
+
+		FearFireGoal() {
+			this.setFlags(EnumSet.of(Flag.MOVE));
+		}
+
+		@Override
+		public boolean canUse() {
+			if (isIncapacitated() || isHolding() || !(level() instanceof ServerLevel level)) {
+				return false;
+			}
+			if (tickCount % 5 != 0 && !isOnFire()) {
+				return false;
+			}
+			threat = FireFear.nearestThreat(level, ThingEntity.this, isOnFire() ? 8 : 5);
+			if (threat == null && isOnFire()) {
+				threat = getLastHurtByMob() != null ? getLastHurtByMob().position() : position();
+			}
+			if (threat == null) {
+				return false;
+			}
+			// Cornered: its attacker is right on it. Fight instead of fleeing.
+			LivingEntity target = getTarget();
+			return !(target != null && distanceToSqr(target) < 2.5 * 2.5 && isOnFire());
+		}
+
+		@Override
+		public void start() {
+			flee();
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return !getNavigation().isDone() && !isIncapacitated() && !isHolding();
+		}
+
+		@Override
+		public void tick() {
+			if (--recheck <= 0 && level() instanceof ServerLevel level) {
+				Vec3 next = FireFear.nearestThreat(level, ThingEntity.this, isOnFire() ? 8 : 5);
+				if (next != null) {
+					threat = next;
+					flee();
+				}
+			}
+		}
+
+		private void flee() {
+			recheck = 10;
+			if (threat == null) {
+				return;
+			}
+			Vec3 away = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(ThingEntity.this, 12, 6, threat);
+			if (away != null) {
+				getNavigation().moveTo(away.x, away.y, away.z, isOnFire() ? 1.7 : 1.3);
+				if (random.nextInt(3) == 0) {
+					playSound(SoundEvents.RAVAGER_HURT, 1.0F, 0.6F);
+				}
+			}
+		}
 	}
 
 	/** While holding a victim, the Thing doesn't wander or chase anyone else. */

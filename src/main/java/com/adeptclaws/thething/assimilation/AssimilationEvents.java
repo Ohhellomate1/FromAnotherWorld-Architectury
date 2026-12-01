@@ -14,6 +14,9 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
@@ -160,6 +163,16 @@ public final class AssimilationEvents {
 		if (config.dogsSenseThings) {
 			senseByDogs(level, mob, config.dogSenseRadius);
 		}
+		// Even in disguise it can't help keeping its distance from fire. A careful player may notice.
+		Vec3 fire = FireFear.nearestThreat(level, mob, 4);
+		if (fire != null && mob instanceof PathfinderMob pathfinder) {
+			STALKS.remove(mob);
+			Vec3 away = DefaultRandomPos.getPosAway(pathfinder, 8, 4, fire);
+			if (away != null) {
+				mob.getNavigation().moveTo(away.x, away.y, away.z, 1.0);
+			}
+			return;
+		}
 		tickStalking(level, mob, config);
 	}
 
@@ -188,6 +201,11 @@ public final class AssimilationEvents {
 		}
 
 		LivingEntity victim = stalk.victim();
+		if (FireFear.isArmed(victim)) {
+			// Nobody jumps someone holding a blowtorch.
+			STALKS.remove(mob);
+			return;
+		}
 		int left = stalk.ticksLeft() - CHECK_INTERVAL;
 		double maxRange = config.stalkSearchRadius + 8;
 		if (left <= 0 || !victim.isAlive() || victim.level() != level || !Assimilation.canBeAssimilated(victim)
@@ -217,7 +235,7 @@ public final class AssimilationEvents {
 	/** Pick someone on their own. People are preferred over animals. */
 	private static @Nullable LivingEntity findLoneVictim(ServerLevel level, Mob stalker, int radius) {
 		List<LivingEntity> candidates = level.getEntitiesOfClass(LivingEntity.class, stalker.getBoundingBox().inflate(radius),
-				e -> e != stalker && Assimilation.canBeAssimilated(e) && stalker.hasLineOfSight(e)
+				e -> e != stalker && Assimilation.canBeAssimilated(e) && !FireFear.isArmed(e) && stalker.hasLineOfSight(e)
 						&& !Assimilation.hasWitnesses(level, e, e, stalker));
 		return candidates.stream()
 				.min(Comparator.<LivingEntity>comparingInt(e -> e instanceof Player ? 0 : Assimilation.isWitness(e) ? 1 : 2)
