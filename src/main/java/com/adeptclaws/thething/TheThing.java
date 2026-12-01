@@ -1,5 +1,9 @@
 package com.adeptclaws.thething;
 
+import com.adeptclaws.thething.assimilation.AssimilationEvents;
+import com.adeptclaws.thething.command.ThingCommand;
+import com.adeptclaws.thething.config.ThingConfig;
+import com.adeptclaws.thething.registry.ModAttachments;
 import com.adeptclaws.thething.registry.ModEntities;
 import com.adeptclaws.thething.registry.ModItems;
 import net.fabricmc.api.ModInitializer;
@@ -17,8 +21,12 @@ public class TheThing implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		ThingConfig.load();
+		ModAttachments.init();
 		ModEntities.init();
 		ModItems.init();
+		AssimilationEvents.init();
+		ThingCommand.init();
 		LOGGER.info("The Thing is loaded. Trust no one.");
 	}
 }

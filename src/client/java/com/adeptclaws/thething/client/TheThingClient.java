@@ -23,5 +23,6 @@ public class TheThingClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		EntityRenderers.register(ModEntities.THING, context -> new AzSimpleEntityRenderer<>(context, THING_VISUALS));
+		EntityRenderers.register(ModEntities.PLAYER_COPY, PlayerCopyRenderer::new);
 	}
 }
